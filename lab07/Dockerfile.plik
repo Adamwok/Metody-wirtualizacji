@@ -1,0 +1,4 @@
+FROM alpine:3.22
+COPY klucz.txt /tmp/klucz.txt
+RUN test -s /tmp/klucz.txt && echo "pobieram zależność z kluczem"
+RUN rm /tmp/klucz.txt
