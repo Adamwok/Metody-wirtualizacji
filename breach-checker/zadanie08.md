@@ -80,7 +80,17 @@ Po nieudanym uruchomieniu tag latest backendu nadal wskazywał na poprzedni, w p
 
 **docker push ghcr.io/adamwok/breach-checker-backend:latest**
 ```
-https://github.com/Adamwok/Metody-wirtualizacji/actions/runs/48759166320
+    The push refers to repository [ghcr.io/adamwok/breach-checker-backend]
+    286d8c291daa: Layer already exists
+    30cf67d7101c: Layer already exists
+    e3e428093f5e: Layer already exists
+    40748add9f4f: Layer already exists
+    720d266adf85: Layer already exists
+    865678c11c06: Layer already exists
+    c79f1b095973: Layer already exists
+    56d7818d2ba1: Layer already exists
+    dab5be46c48d: Layer already exists
+    error from registry: unauthenticated: User cannot be authenticated with the token provided.
 ```
 
 Oba tagi (latest oraz 56bcfa652574ed669fa09dde51b2c614199e06c4) mają identyczny digest (sha256:4a3ad7911de84dafc23d07f2c2346a708dce1990d8359e8249bbbe70a15de618), co potwierdza, że wskazują na dokładnie tę samą, niezmienną zawartość obrazu wypromowaną przez job promote. Polecenie docker pull zadziałało bez logowania, ponieważ pakiet jest publiczny i każdy ma prawo jego odczytu, natomiast docker push zostało odrzucone (denied), gdyż publikacja zawsze wymaga uwierzytelnienia z prawem zapisu. Do tego właśnie służył w kroku 1 token osobisty z zakresem write:packages - pozwalał na ręczną publikację obrazu w GHCR zgodnie z zasadą najmniejszych uprawnień (bez dawania dostępu do kodu repozytoriów).
