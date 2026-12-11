@@ -19,10 +19,8 @@ ERROR: process "/bin/sh -c htmlhint index.html" did not complete successfully: e
 ### Następne, zielone uruchomienie (po przywróceniu `</h1>`)
 https://github.com/Adamwok/Metody-wirtualizacji/actions/runs/48756684410
 
-### Odpowiedź
 W tym zielonym uruchomieniu job `verify` pobiera z rejestru GHCR i uruchamia **oba** zbudowane obrazy produkcyjne (`breach-checker-backend` oraz `breach-checker-frontend`), więc test dymny weryfikuje dokładnie te artefakty, które trafią na produkcję. We wcześniejszej wersji pipeline'u `docker-compose.ci.yml` nadpisywał tylko obraz backendu, a frontend był budowany lokalnie na runnerze z kodu źródłowego i w ogóle nie trafiał do rejestru.
 
----
 
 ## 2. Tag `latest` tylko po weryfikacji
 
@@ -35,14 +33,13 @@ https://github.com/Adamwok/Metody-wirtualizacji/actions/runs/48757613596
 ### Następne, zielone uruchomienie (po naprawie)
 https://github.com/Adamwok/Metody-wirtualizacji/actions/runs/48758004182
 
-### Odpowiedź
+
 Po nieudanym uruchomieniu tag `latest` backendu nadal wskazywał na poprzedni, w pełni działający i zweryfikowany obraz, a nie na zepsuty obraz zbindowany do `127.0.0.1` (który otrzymał wyłącznie tag ze skrótem commita). Jest to bardzo ważne dla osób lub systemów pobierających obraz bez podawania tagu, ponieważ Docker domyślnie pobiera właśnie `latest` — dzięki etapowi `promote` mają gwarancję, że nie pobiorą wersji, która nie przeszła weryfikacji.
 
----
 
 ## 3. Publiczny pakiet – odczyt bez tokenu, zapis z tokenem
 
-```text
+```
 docker pull ghcr.io/adamwok/breach-checker-backend:latest
     latest: Pulling from adamwok/breach-checker-backend
     40748add9f4f: Already exists
