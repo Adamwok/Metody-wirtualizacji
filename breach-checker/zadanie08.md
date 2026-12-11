@@ -9,7 +9,7 @@ https://github.com/Adamwok/Metody-wirtualizacji/actions/runs/48755415070
 https://github.com/Adamwok/Metody-wirtualizacji/actions/runs/48756407710
 
 Linia błędu `htmlhint` z logu:
-```text
+```
 L14 |        <h1>Breach Checker - zmiana zad 3</>
              ^ Tag must be paired, missing: [ </h1> ], start tag match failed [ <h1> ] on line 14. (tag-pair)
 Scanned 1 files, found 3 errors in 1 files (11 ms)
@@ -39,8 +39,9 @@ Po nieudanym uruchomieniu tag `latest` backendu nadal wskazywał na poprzedni, w
 
 ## 3. Publiczny pakiet – odczyt bez tokenu, zapis z tokenem
 
+
+**docker pull ghcr.io/adamwok/breach-checker-backend:latest**
 ```
-docker pull ghcr.io/adamwok/breach-checker-backend:latest
     latest: Pulling from adamwok/breach-checker-backend
     40748add9f4f: Already exists
     dab5be46c48d: Pull complete
@@ -54,20 +55,26 @@ docker pull ghcr.io/adamwok/breach-checker-backend:latest
     Digest: sha256:4a3ad7911de84dafc23d07f2c2346a708dce1990d8359e8249bbbe70a15de618
     Status: Downloaded newer image for ghcr.io/adamwok/breach-checker-backend:latest
     ghcr.io/adamwok/breach-checker-backend:latest
+```
 
-docker pull ghcr.io/adamwok/breach-checker-backend:56bcfa652574ed669fa09dde51b2c614199e06c4
+**docker pull ghcr.io/adamwok/breach-checker-backend:56bcfa652574ed669fa09dde51b2c614199e06c4**
+```
     56bcfa652574ed669fa09dde51b2c614199e06c4: Pulling from adamwok/breach-checker-backend
     Digest: sha256:4a3ad7911de84dafc23d07f2c2346a708dce1990d8359e8249bbbe70a15de618
     Status: Downloaded newer image for ghcr.io/adamwok/breach-checker-backend:56bcfa652574ed669fa09dde51b2c614199e06c4
     ghcr.io/adamwok/breach-checker-backend:56bcfa652574ed669fa09dde51b2c614199e06c4
+```
 
-docker images --digests ghcr.io/adamwok/breach-checker-backend
+**docker images --digests ghcr.io/adamwok/breach-checker-backend**
+```
     REPOSITORY                               TAG                                        DIGEST                                                                    IMAGE ID       CREATED         SIZE
     ghcr.io/adamwok/breach-checker-backend   56bcfa652574ed669fa09dde51b2c614199e06c4   sha256:4a3ad7911de84dafc23d07f2c2346a708dce1990d8359e8249bbbe70a15de618   4a3ad7911de8   3 minutes ago   211MB
     ghcr.io/adamwok/breach-checker-backend   latest                                     sha256:4a3ad7911de84dafc23d07f2c2346a708dce1990d8359e8249bbbe70a15de618   4a3ad7911de8   3 minutes ago   211MB
+```
 
-docker push ghcr.io/adamwok/breach-checker-backend:latest
-    https://github.com/Adamwok/Metody-wirtualizacji/actions/runs/48759166320
+**docker push ghcr.io/adamwok/breach-checker-backend:latest**
+```
+https://github.com/Adamwok/Metody-wirtualizacji/actions/runs/48759166320
 ```
 
 Oba tagi (`latest` oraz `56bcfa652574ed669fa09dde51b2c614199e06c4`) mają identyczny digest (`sha256:4a3ad7911de84dafc23d07f2c2346a708dce1990d8359e8249bbbe70a15de618`), co potwierdza, że wskazują na dokładnie tę samą, niezmienną zawartość obrazu wypromowaną przez job `promote`. Polecenie `docker pull` zadziałało bez logowania, ponieważ pakiet jest publiczny i każdy ma prawo jego odczytu, natomiast `docker push` zostało odrzucone (`denied`), gdyż publikacja zawsze wymaga uwierzytelnienia z prawem zapisu. Do tego właśnie służył w kroku 1 token osobisty z zakresem `write:packages` — pozwalał na ręczną publikację obrazu w GHCR zgodnie z zasadą najmniejszych uprawnień (bez dawania dostępu do kodu repozytoriów).
