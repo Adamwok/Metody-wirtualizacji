@@ -19,6 +19,7 @@ services:
 
     environment:
       REDIS_HOST: redis
+      CACHE_HMAC_KEY: ${CACHE_HMAC_KEY}
       LOG_URL: http://log:5001/log
       DB_HOST: db
       DB_NAME: ${POSTGRES_DB}
