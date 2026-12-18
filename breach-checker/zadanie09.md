@@ -4,21 +4,18 @@
 
 Linie z log_attempts_total
 
-
-# HELP log_attempts_total Liczba prob sprawdzenia hasel
-# TYPE log_attempts_total counter
 log_attempts_total{found="true"} 3.0
 log_attempts_total{found="false"} 2.0
 
 
  Wartości odczytane z panelu w Grafanie
 
-- `found="true"`: 3
-- `found="false"`: 2
+log_attempts_total{found="true"} 27.0
+log_attempts_total{found="false"} 2.0
 
 
 
-Etykietą licznika jest wyłącznie found, ponieważ dodanie hash_prefix naruszałoby prywatność — metryki Prometheusa są przechowywane długo i często dostępne szerzej niż logi, więc ujawniałyby rozkład prefiksów sprawdzanych haseł. Drugim powodem jest wysoka kardynalność: 5 znaków szesnastkowych to ponad milion możliwych wartości ($16^5 = 1\,048\,576$), co spowodowałoby gwałtowny wzrost liczby szeregów czasowych i zużycia pamięci w Prometheusie. Po wykonaniu docker compose up -d --build log licznik resetuje się do zera (nowe serie pojawiają się dopiero po kolejnych żądaniach), ponieważ wartości obiektu Counter są trzymane wyłącznie w pamięci RAM procesu Pythona i znikają wraz z odtworzeniem kontenera.
+Etykietą licznika jest wyłącznie found, ponieważ dodanie hash_prefix naruszałoby prywatność - metryki Prometheusa są przechowywane długo i często dostępne szerzej niż logi, więc ujawniałyby rozkład prefiksów sprawdzanych haseł. Drugim powodem jest wysoka kardynalność: 5 znaków szesnastkowych to ponad milion możliwych wartości, co spowodowałoby gwałtowny wzrost liczby szeregów czasowych i zużycia pamięci w Prometheusie. Po wykonaniu docker compose up -d --build log licznik resetuje się do zera (nowe serie pojawiają się dopiero po kolejnych żądaniach), ponieważ wartości obiektu Counter są trzymane wyłącznie w pamięci RAM procesu Pythona i znikają wraz z odtworzeniem kontenera.
 
 
 ## 2.
@@ -102,4 +99,4 @@ Logi backendu (pierwsze i drugie sprawdzenie skrótu 7c4a8...):
 backend-1  | check: hash=7c4a8... cache=miss
 backend-1  | check: hash=7c4a8... cache=hit
 
-Zwykłe sha256(h) nie chroniłoby przed atakiem słownikowym, ponieważ funkcja SHA-256 jest publiczna i bezkluczowa — atakujący ze zrzutem pamięci Redisa mógłby po prostu policzyć sha256(sha1(hasło)) dla każdego hasła ze słownika i porównać wyniki z kluczami, bez żadnego dodatkowego sekretu. HMAC-SHA256 wymaga znajomości tajnego klucza CACHE_HMAC_KEY przechowywanego wyłącznie w backendzie, więc sam zrzut Redisa nie pozwala sprawdzić, czy dany klucz odpowiada konkretnemu hasłu. Po zmianie tajnego klucza stare wpisy w Redisie nie będą już dopasowywane (backend wyliczy inne klucze HMAC), więc pierwsze zapytania dla każdego skrótu dadzą cache=miss i odpytają bazę, a nieużywane stare klucze same znikną po upływie TTL (300 s) — nie jest to żaden problem dla poprawności działania aplikacji, powoduje jedynie chwilowy wzrost liczby zapytań do PostgreSQL.
+Zwykłe sha256(h) nie chroniłoby przed atakiem słownikowym, ponieważ funkcja SHA-256 jest publiczna i bezkluczowa - atakujący ze zrzutem pamięci Redisa mógłby po prostu policzyć sha256(sha1(hasło)) dla każdego hasła ze słownika i porównać wyniki z kluczami, bez żadnego dodatkowego sekretu. HMAC-SHA256 wymaga znajomości tajnego klucza CACHE_HMAC_KEY przechowywanego wyłącznie w backendzie, więc sam zrzut Redisa nie pozwala sprawdzić, czy dany klucz odpowiada konkretnemu hasłu. Po zmianie tajnego klucza stare wpisy w Redisie nie będą już dopasowywane (backend wyliczy inne klucze HMAC), więc pierwsze zapytania dla każdego skrótu dadzą cache=miss i odpytają bazę, a nieużywane stare klucze same znikną po upływie TTL (300 s) - nie jest to żaden problem dla poprawności działania aplikacji, powoduje jedynie chwilowy wzrost liczby zapytań do PostgreSQL.
